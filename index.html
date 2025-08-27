@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Eva Voice Assistant</title>
+</head>
+<body style="font-family: Arial; background:#111; color:#0ff; text-align:center; padding:50px;">
+  <h1>🎤 Say "Eva" to Wake</h1>
+  <p id="status">Waiting...</p>
+  <p id="question"></p>
+  <p id="answer"></p>
+
+<script>
+const statusEl = document.getElementById("status");
+const questionEl = document.getElementById("question");
+const answerEl = document.getElementById("answer");
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition;
+let wakeMode = true;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.continuous = true;
+
+  recognition.onstart = () => {
+    statusEl.textContent = "🎤 Listening... Say 'Eva'";
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[event.results.length-1][0].transcript.toLowerCase().trim();
+    console.log("Heard:", transcript);
+
+    if (wakeMode && transcript.includes("eva")) {
+      wakeMode = false;
+      statusEl.textContent = "✅ Activated! Ask me something...";
+      return;
+    }
+
+    if (!wakeMode && event.results[event.results.length-1].isFinal) {
+      const q = transcript;
+      questionEl.textContent = "❓ " +
